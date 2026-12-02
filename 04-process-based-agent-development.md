@@ -31,12 +31,11 @@ However, there are some limitations with the approach we have so far with using 
 
 ## Setting Up
 
-Since we'll be approaching the project again using a different perspective and approach,
-let's re-clone the repository with the inflammation data we had earlier in a different location and use that, e.g.
+Let's first clone an example repository with the inflammation data we had earlier as well as some additional custom agents we'll use:
 
 ```bash
 cd
-git clone https://github.com/Southampton-RSG-Training/advanced-ai-coding-example.git advanced-ai-agents-example
+git clone https://github.com/Southampton-RSG-Training/advanced-ai-agents-example.git
 cd advanced-ai-agents-example
 ```
 
@@ -119,13 +118,8 @@ Now Copilot actually has ability via the `/create-agent` chat command to create 
 This is useful to get started and build upon, but for the purposes of training,
 we'll use agent definitions already written so we can refer to and discuss the same fixed targets.
 
-Agents definitions typically exist within the `.github/agents` directory, so let's create that now:
-
-```bash
-mkdir .github/agents
-```
-
-Let's take a look at a first attempt at a requirements agent (no need just yet to copy this into your own IDEs):
+The cloned example repository already contains some agent definitions in its `.github/agents` directory,
+but let's take a look at what a first try at a basic requirements agent could look like:
 
 ```markdown
 ---
@@ -224,9 +218,7 @@ since it's also designed to review agent definitions.
 
 ### A Better Requirements Agent
 
-Let's take a look at [a version of this agent](files/agents/requirements-gatherer.agent.md.txt) that takes these limitations into account.
-Copy this definition into a new file `.github/agents/requirements-gatherer.agent.md`.
-
+Let's take a look at the prepared requirements agent in `.github/agents/requirements-gatherer.agent.md`.
 The revised YAML front matter now looks like:
 
 ```yaml
@@ -311,8 +303,7 @@ With that in mind, what we want is an agent that does something like:
 - A design specification that contains sections on assumptions, architecture overview, component structure and responsibilities, and a step-by-step implementation guide.
 - Verify that the design address the requirements specified in the requirements.md document. Do not create any implementation.
 
-Copy in the agent definition from [here](files/agents/architect.agent.md.txt) that takes these limitations into account,
-into a new file `.github/agents/architect.agent.md`.
+Review the prepared agent definition in `.github/agents/architect.agent.md`, which takes these aspects into account.
 
 :::::::::::::::::::::::::::::::::::::: challenge
 
@@ -321,9 +312,7 @@ into a new file `.github/agents/architect.agent.md`.
 5 mins.
 
 In a similar way to how we improved our requirements agent,
-improve your design agent by doing the following:
-
-- Review the agent and refine it as you see fit.
+review the agent and refine it as you see fit.
 
 ::::::::::::::::::::::::::::::::::::::::::::::::
 
@@ -375,8 +364,7 @@ Design decisions should be made and reviewed before implementation begins, reduc
 A good implementation should provide a complete and functional, maintainable, and tested solution that meets the requirements and follows the approved design.
 It should include clear, reviewable outputs such as source code, automated tests, documentation, and evidence that the software behaves as intended.
 
-Copy in the agent definition from [here](files/agents/implementer.agent.md.txt) that takes these limitations into account,
-into a new file `.github/agents/implementer.agent.md`.
+Review the prepared agent definition in `.github/agents/implementer.agent.md`, which takes these aspects into account.
 
 :::::::::::::::::::::::::::::::::::::: challenge
 

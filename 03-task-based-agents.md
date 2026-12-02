@@ -59,13 +59,15 @@ In short, it aims to guide users through a thoughtful planning phase prior to co
 Let's try it out now.
 
 1. Select `Local` from the `Set Session Target` dropdown.
-1. Select `Plan` from the Copilot mode dropdown in the chat panel.
-1. Enter the following into the chat:
+1. Enter the following into the chat (note here we're using a Copilot directive `/plan` to specify we don't want to change anything in the repo except to make a plan):
 
-   `Create a command line tool written in Python that reads in a single CSV data file contained in the data directory passed as an argument, and creates graphical plots saved as PNG images to visualise the mean, minimum, maximum and standard deviation across each column. The tool must use Numpy for statistical analysis and Matplotlib for generating the plots. Use the existing virtual environment in `venv` for managing dependencies with pip, and create a requirements.txt file to hold the dependencies.`
+   `/plan create a command line tool written in Python that reads in a single CSV data file contained in the data directory passed as an argument, and creates graphical plots saved as PNG images to visualise the mean, minimum, maximum and standard deviation across each column. The tool must use Numpy for statistical analysis and Matplotlib for generating the plots. Use the existing virtual environment in `venv` for managing dependencies with pip, and create a requirements.txt file to hold the dependencies.`
 
 1. Press `Enter`.
-1. Answer any clarifying questions from the planning agent (e.g. which might include how to select the CSV file to process, or how to arrange the plots)
+1. Answer any clarifying questions from the planning agent, e.g. (yours may differ):
+   - How to select the CSV file to process: select "Provide file on the command line"
+   - How should the four statistics be plotted: select "One dashboard PNG"
+   - Which standard deviation convention should the tool use: "Population"
 1. Observe the step-by-step thinking and actions undertaken by the agent.
 1. When the planning agent concludes, select the option to `Open in Editor`
 1. When the plan appears in the editor, select it then select `Keep`.
@@ -132,10 +134,10 @@ As we know, we should always review the output from generative AI.
 So with a skeptical mindset:
 
 - Carefully review the generated plan and ensure it complies with the initial prompt.
-- Does the plan match what you want from this tool?
+- Does the plan match what we want from this tool?
 - Refine the plan as needed.
 - Ensure that a README.md file is created to hold instructions on how to install the prerequisites in a virtual environment and run the tool. If there isn't, add a new line about it to the `relevant files` section.
-- If you spot any references to creating unit tests, remove them for now - we'll cover this later!
+- If you spot any references to creating or running unit tests, remove them for now - we'll cover this later!
 - Add a new line to the `Verification` section: `Do not create any unit tests.`
 
 When you've finished, add your thoughts about how well the built-in planning agent performed this task into the shared document,
@@ -156,6 +158,20 @@ Implement the plan
 The built-in agent mode will then create an implementation based on the plan.
 You'll need to review and approve various actions the agent needs to take in order to follow the plan.
 If the agent seems to pause for too long, look for anything it wants you to select from the search dropdown at the top of the VSCode window.
+
+:::::::::::::::::::::::::::::::::::::::: callout
+
+## What About Adding the Plan to Version Control?
+
+You may rightly ask whether this plan should be committed to Git before we do the implementation,
+and ordinarily, that is strongly recommended.
+Doing so means that if there's an issue with the implementation, or the repo in some way following the implementation step,
+we can easily revert the repo back to its state where we only had the plan and try again.
+
+However, we've omitted this step here for training expediency,
+and since knowledge of version control is not a strict prerequisite for the course.
+
+::::::::::::::::::::::::::::::::::::::::::::::::
 
 :::::::::::::::::::::::::::::::::::::: challenge
 
@@ -181,13 +197,21 @@ Add your thoughts to the shared document.
 
 With the aid of Copilot's planning agent we've created an initial plan, reviewed and refined it, and had Copilot create an initial implementation for us based on the plan.
 However, there are other tasks typically conducted during development,
-and Copilot (and other similar generative AI tools and infrastructure such as Claude) allows us to encapsulate these tasks by creating our own custom *skills*.
+and Copilot (and other similar generative AI tools and infrastructure such as Claude Code, Codex CLI, and Gemini CLI) allows us to encapsulate these tasks by creating our own custom *skills*.
 An AI skill is a packaged set of knowledge, instructions, and behaviours that extends an AI assistant's ability to perform a defined task.
 By defining common development tasks as skills, when it comes to implementation, we can call on these skills to lighten the load.
 
+By analogy, it's similar in concept to capturing repeated sequences of commands within a Bash script,
+instead of typing them out each time by memory.
+Whilst AI coding agents are not deterministic by nature, and hence their results themselves are not precisely reproducible,
+by having them captured in skills files we increase the reproducibility of what we are requesting,
+and with experience we can refine these over time to be more effective.
+
 Let's create some skills using this approach to help us with some development tasks.
 
-First, from within our coding directory, create a new directory `.github/skills` to hold our skills, e.g.
+First, from within our coding directory within the terminal,
+create a new directory `.github/skills` to hold our skills,
+since that's where GitHub Copilot puts them, e.g.
 
 ```bash
 mkdir .github/skills
@@ -257,10 +281,13 @@ This skill adds docstrings to Python source code files.
 
 We're being careful to define constraints on the behaviour here in addition to defining the approach to take as a sequence of simple, explicit steps.
 
-Once you've saved the file, select the `analyze_inflammation.py` script file (or whatever it's called) in the chat context,
-then run the skill by ensuring you have `Agent` mode enabled,
-and entering `/add-docstrings` into the VSCode chat.
-You should see reST docstrings added to your code.
+Once you've saved the file:
+
+1. Enter `/add-docstrings` into the VSCode chat
+1. Select the `analyze_inflammation.py` script file (or whatever it's called) in the chat context
+1. Press `Enter`
+
+You should see reST-style docstrings added to your code.
 
 :::::::::::::::::::::::::::::::::::::: challenge
 
@@ -330,27 +357,20 @@ tests/test_example.py .                                                       [1
 ================================= 1 passed in 0.01s =================================
 ```
 
-Delete the `tests` directory along with its contents.
+Delete the `tests` directory along with its contents,
+since we'll write a skill to draft some for add-tests
 
-:::::::::::::::::::::::::::::::::::::: challenge
-
-## Solo Exercise: Create a Unit Test Writer Skill
-
-10 mins.
+## Create a Unit Test Writer Skill
 
 Based on what we've learned from writing our docstring skill,
-write a skill for automatically drafting Pytest unit tests in `.github/skills/add-tests/SKILL.md`.
-Ensure it has the following sections:
+let's write a skill for automatically drafting Pytest unit tests in `.github/skills/add-tests/SKILL.md`.
+We should ensure it has the following sections:
 
 - Constraints: what should it do? What should it not do? Where should tests reside?
 - Approach: list the steps the skill needs to take to generate and run the unit tests
 - Commands to Use: how to run the unit tests?
 
-With skill agent definitions conciseness is good, so try to keep it short.
-
-:::::::::::::::::::::::::: solution
-
-An initial try:
+With skill agent definitions conciseness is good, so we'll try to keep it short.
 
 ~~~markdown
 ---
@@ -367,6 +387,7 @@ This skill writes Pytest unit tests.
 
 - ONLY write tests and test files in the `tests` directory.
 - ONLY write tests and test files in the `unit_tests` directory.
+- ALWAYS write docstrings for each test function, explaining what the test is verifying.
 - Tests should ONLY be written for Pytest.
 
 ## Approach
@@ -385,16 +406,12 @@ python -m pytest tests/
 ```
 ~~~
 
-:::::::::::::::::::::::::::::::::::
-
-::::::::::::::::::::::::::::::::::::::::::::::::
-
 One way to help us identify any issues with our agent is to use the `Chat Customizations Evaluations` extension we installed earlier:
 
 1. Select `Analyze` that should have appeared at the bottom of the `SKILL.md` file editor pane.
 If you receive an error here, check the syntax of the `SKILL.md` file.
 1. A pop-up box will request permission to conduct the analysis. Select `Allow` (or similar).
-1. When the analysis is complete, select `Show problems` when the pop-up appears, which will display a list of issues in the `PROBLEMS` tab in the bottom VSCode pane.
+1. A list of any issues will appear in the `PROBLEMS` tab in the bottom VSCode pane.
 
 You should see at least one issue classed as a contradiction,
 since we've specified two locations for the unit tests in the constraints.
@@ -403,27 +420,11 @@ Within the file code editor, you should see these issues highlighted with underl
 If you hover over either the entries in the `PROBLEMS` tab, or the editor underlines,
 a description will pop up explaining the issue.
 
-Remove the `unit_tests` line in the constraints section.
+Select `Implement Suggestions` to have Copilot fix them,
+and then review the correction: one of these should have been deleted,
+but ensure it mentions `tests` as the directory to use.
 
-:::::::::::::::::::::::::::::::::::::: challenge
-
-## Solo Exercise: Review and Refine the Test Writer Skill
-
-5 mins.
-
-Go through each of the identified issues and fix them.
-
-One way to do this such that you get an opportunity to review the suggestions before they are applied, is to first right-click on the entry in the PROBLEMS tab and select Explain which drafts a set of proposed changes.
-
-The Chat Customisations Evaluations tool can be a bit overzealous, so if you think a suggestion is overkill, feel free to ignore it.
-
-If you’re happy with the change, select the `Apply to...` icon at the top right of the suggestion to apply it to the skill file, then select Keep in the editor window. Otherwise, Undo the change and add your own fix.
-
-Note: you may find that even once the identified problems are fixed, issues in the PROBLEMS tab still remain. This appears to be a bug, and restarting VSCode should fix this.
-
-::::::::::::::::::::::::::::::::::::::::::::::::
-
-Now use the skill to create some unit tests, e.g. select `Agent` mode and enter `/add-tests` into the chat window.
+Now use the skill to create some unit tests by creating a new chat context and entering `/add-tests` into the chat window.
 
 :::::::::::::::::::::::::::::::::::::: challenge
 
@@ -444,6 +445,24 @@ Add your thoughts to the shared document on the following questions:
 - How useful are they to you?
 - How could they be improved? What's missing?
 - Did they pass?
+
+:::::::::::::::::::::::::: solution
+
+Understanding tests written by AI coding agents is essential: tests are executable specifications that define what the code is expected to do.
+We should not treat passing tests as proof of correctness unless you can explain what each test verifies, identify what it misses, and confirm that its assertions reflect the real requirements.
+
+If a test is unclear, ask the coding agent to explain its setup, assertions, and expected outcome in plain language.
+If that explanation still does not connect the test to a real requirement, ask the agent to rewrite or simplify it, or replace it with a test you can review and justify yourself.
+
+We shouldn't retain a test merely because it passes,
+since if we don't understand it what it's verifying,
+it tells us nothing.
+
+Another aspect to watch out for is that AI coding agents tend to be prolific in writing tests,
+and a test suite can quickly grow into a behemoth that is difficult to understand and reason about,
+just because of its scale!
+
+:::::::::::::::::::::::::::::::::::
 
 ::::::::::::::::::::::::::::::::::::::::::::::::
 
@@ -484,6 +503,9 @@ For example, [Hypothesis](https://hypothesis.readthedocs.io/en/latest/) is a pro
 It allows you to specify the *domain* of data values you wish to test for a given test case,
 and it generates a distribution of test values that select for edge cases within that domain that you test against high-level assertions.
 
+However AI may still have a useful role in identifying edge cases and other interesting test areas we may not have thought of at all,
+so it still has value to help us shape our testing strategy and test cases.
+
 :::::::::::::::::::::::::::::::::::::::::
 
 
@@ -505,6 +527,7 @@ writing docs is often a mechanistic process.
 For example, we can create a new MkDocs project in our code by installing the `mkdocs` Python libraries and invoking it:
 
 ```bash
+source venv/bin/activate
 python -m pip install mkdocs mkdocstrings[python]
 python -m mkdocs new .
 ```
@@ -544,34 +567,15 @@ python -m mkdocs serve
 This will start to build a local static documentation site and serve it at a local web server. 
 By default, it will be available at `http://127.0.0.1:8000/`, which will also show in the terminal output.
 You can open this URL in your web browser to view the documentation site.
+Note you can stop the local web server by pressing `Ctrl + C` at any time.
 
 Ordinarily, we could iterate on writing and verifying what's built until a first version is ready,
 and if we had this repository in our own GitHub account,
 we could go ahead and deploy this to our repository with `python -m mkdocs gh-deploy` which would deploy it to a new `gh-pages` branch and it would be visible from the repository's GitHub Pages website.
 
-:::::::::::::::::::::::::::::::::::::: challenge
-
-## Solo Exercise: Create, Review and Refine an MkDocs Skill
-
-15 mins.
-
-Write a skill for automatically generating documentation using MkDocs.
-Ensure it has the following sections:
-
-- Constraints
-- Approach: list the steps the skill needs to take to generate the documentation
-- Initial `mkdocs.yml` Template: the starting content for the `mkdocs.yml` file
-- Documentation Sections: a list of sections to include in the documentation, including an overview of the software, software prerequisites, and how to run the software
-- Commands to Use
-
-Once finished, use the Chat Customisations Evaluations tool as before to review the skill and suggest improvements,
-and refine the skill until you are happy with it.
-
-Finally, use the skill to create the documentation, e.g. select `Agent` mode and enter `/create-docs` into the chat window.
-
-:::::::::::::::::::::::::: solution
-
-Here's one solution:
+Let's start by doing some of the work.
+Add a new `.github/skills/create-docs` directory,
+and add this to `SKILL.md` within it:
 
 ~~~markdown
 ---
@@ -587,7 +591,6 @@ This skill uses MkDocs to create and build software documentation using MkDocs
 ## Constraints
 
 - ONLY make modifications to the `mkdocs.yml` file and files in the `docs/` directory
-- If `mkdocstrings` is not installed or the project does not use Python docstrings, remove it from the plugins list and notify the user.
 
 ## Approach
 
@@ -617,9 +620,7 @@ plugins:
 
 - `docs/index.md`: a brief overview of what the software aims to do, its high-level architecture, and the key technologies or libraries it uses.
 - `docs/prerequisites.md`: contains instructions on how to install the software prerequisites needed to run the software.
-- `docs/running.md`: instructions on how to run the software.
-- `docs/tests.md`: instructions on how to run the automated tests.
-- `api.md`: API documentation based on the code and its docstrings.
+- ADD MORE SECTIONS HERE
 
 ## Commands to Use
 
@@ -630,69 +631,26 @@ python -m mkdocs build
 ```
 ~~~
 
-Following the Chat Customizations Evaluation tool:
+:::::::::::::::::::::::::::::::::::::: challenge
 
-~~~markdown
----
-name: build-docs
-description: Author and build software documentation using MkDocs.
-compatibility: Requires python3
-metadata:
-  version: 1.0.0
----
+## Solo Exercise: Create, Review and Refine an MkDocs Skill
 
-This skill uses MkDocs to create and build software documentation using MkDocs
+15 mins.
 
-## Constraints
+Add sections of your choice to the docs where it says `ADD MORE SECTIONS HERE` using the same format as the others,
+which may include:
 
-- ONLY make modifications to the `mkdocs.yml` file and documentation files.
-- If `mkdocs.yml` already exists, preserve any existing `site_name` and any nav entries not covered by the template, and merge the template structure into it rather than overwriting it.
-- If `mkdocstrings` is not installed or the project does not use Python docstrings, remove it from the plugins list, remove the `API Reference` entry from `nav`, populate `docs/api.md` with manually authored API documentation extracted from the source code and note that it is not auto-generated, and notify the user.
+- Running the software
+- API documentation (based on the code and its docstrings)
 
-## Approach
+Once finished, use the Chat Customisations Evaluations tool as before to review the skill and suggest improvements,
+and refine the skill until you are happy with it.
 
-1. Inspect the codebase to identify software prerequisites needed to run the software and the automated tests.
-2. Create a `mkdocs.yml` file from the template below.
-3. Write documentation sections as specified below.
-4. Provide a summary of what was done.
-
-## `mkdocs.yml` Template
-
-```yaml
-site_name: Replace with the actual name of the software being documented.
-
-nav:
-  - Overview: index.md
-  - Prerequisites: prerequisites.md
-  - Running: running.md
-  - Tests: tests.md
-  - API Reference: api.md
-
-plugins:
-  - search
-  - mkdocstrings
-```
-
-## Documentation Sections
-
-- `docs/index.md` - a brief overview of what the software aims to do, its high-level architecture, and the key technologies or libraries it uses.
-- `docs/prerequisites.md` - contains instructions on how to install the software prerequisites needed to run the software. If the project contains a requirements.txt, pyproject.toml, or similar dependency file, include virtual environment setup instructions. Otherwise, omit that subsection.
-- `docs/running.md` - instructions on how to run the software.
-- `docs/tests.md` - instructions on how to run the automated tests. If no automated tests are found in the codebase, state that clearly in the file and keep the page in the nav with a brief placeholder note.
-- `docs/api.md` - API documentation based on the code and its docstrings, or manually authored API documentation extracted from the source code if `mkdocstrings` is not available; note when the documentation is not auto-generated.
-
-## Commands to Use
-
-- If a virtual environment is already available, activate it before running the build command.
-
-```bash
-python -m mkdocs build
-```
-~~~
-
-:::::::::::::::::::::::::::::::::::
+Finally, use the skill to create the documentation by entering `/create-docs` into a new chat session.
+It will need run several commands to complete the task.
 
 ::::::::::::::::::::::::::::::::::::::::::::::::
+
 
 :::::::::::::::::::::::::::::::::::::: challenge
 
