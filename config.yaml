@@ -68,8 +68,9 @@ contact: 'sc16@soton.ac.uk'
 episodes: 
 - 01-intro.md
 - 02-getting-started.md
-- 03-task-based-agents.md
-- 04-process-based-agent-development.md
+- 03-using-copilot-planning-agent.md
+- 04-task-based-agents.md
+- 05-process-based-agent-development.md
 
 # Information for Learners
 learners: 

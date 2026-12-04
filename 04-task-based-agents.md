@@ -1,0 +1,350 @@
+---
+title: "Planning and Task-based Approach to Software Development"
+teaching: 30
+exercises: 60
+---
+
+:::::::::::::::::::::::::::::::::::::: questions 
+
+- What are skills and how do I create reusable skills for common development tasks?
+- What is the format and structure of a skill definition file?
+- Should we use AI coding assistants to write tests for us?
+
+::::::::::::::::::::::::::::::::::::::::::::::::
+
+::::::::::::::::::::::::::::::::::::: objectives
+
+- Create reusable Copilot skills for specific development tasks
+- Describe the format and basic configuration of a skills definition file
+- Explain the purpose and limitations of AI-generated tests
+- Review and refine AI-generated skills and documentation
+- Assess when AI assistance or dedicated tools are appropriate for a development task
+
+::::::::::::::::::::::::::::::::::::::::::::::::
+
+With the aid of Copilot's planning agent we've created an initial plan, reviewed and refined it, and had Copilot create an initial implementation for us based on the plan.
+In this episode, we'll look at how AI coding agents can support typical development tasks
+by creating custom reusable skills.
+
+
+## Using Skills for On-demand Coding Tasks
+
+In addition to planning there are other tasks typically conducted during development,
+and Copilot (and other similar generative AI tools and infrastructure such as Claude Code, Codex CLI, and Gemini CLI) allows us to encapsulate such tasks by creating our own custom *skills*.
+An AI skill is a packaged set of knowledge, instructions, and behaviours that extends an AI assistant's ability to perform a defined task.
+By defining common development tasks as skills, when it comes to implementation, we can call on these skills to lighten the load.
+
+By analogy, it's similar in concept to capturing repeated sequences of commands within a Bash script,
+instead of typing them out each time by memory.
+Whilst AI coding agents are not deterministic by nature, and hence their results themselves are not precisely reproducible,
+by having them captured in skills files we increase the reproducibility of what we are requesting,
+and with experience we can refine these over time to be more effective.
+
+Let's create some skills using this approach to help us with some development tasks.
+
+First, from within our coding directory within the terminal,
+create a new directory `.github/skills` to hold our skills,
+since that's where GitHub Copilot puts them, e.g.
+
+```bash
+mkdir .github/skills
+```
+
+## A Docstring Writer Skill
+
+Let's start with a very common task in software development, that of adding descriptions of our functions (and methods and modules) to our code.
+These are commonly referred to as docstrings.
+
+Let's define a skill that adds docstring suggestions to our code.
+Our code may already have docstrings defined, but perhaps we want to ensure that all docstrings follow a common format,
+such as restructured text, e.g.:
+
+```python
+def concat(arg1, arg2):
+    """Returns the result of concatenating ``arg1`` with ``arg2``.
+
+    :param arg1: A first string to concatenate.
+    :type arg1: str
+    :param arg2: A second string to add to the first string.
+    :type arg2: str
+
+    :return: A string containing the concatenation of the two arguments.
+    :rtype: str
+    """
+    # This is the actual function implementation.
+    return arg1 + arg2
+```
+
+In VS Code, skills are defined in a `SKILL.md` file within a skill-specific directory.
+Create a new `add-docstrings` directory in `.github/skills`, and add a new `SKILL.md` file with the [following contents](files/skills/add-docstrings/SKILL.md.txt):
+
+~~~markdown
+---
+name: add-docstrings
+description: Writes docstrings for Python code in the reST format.
+compatibility: Requires python3
+metadata:
+  version: 1.0.0
+---
+
+This skill adds docstrings to Python source code files.
+
+## Constraints
+
+- ONLY make modifications to Python source code files.
+- ALWAYS create module, function and method docstrings.
+- Docstrings should ALWAYS be in the reStructuredText format.
+- Where docstrings already exist, ALWAYS convert them to the reStructuredText format.
+
+## Approach
+
+1. Analyse source code and identify where new docstrings are needed, or existing ones need to be updated.
+2. Make the identified changes to the source code.
+3. Provide a summary of what was done.
+~~~
+
+We're being careful to define constraints on the behaviour here in addition to defining the approach to take as a sequence of simple, explicit steps.
+
+Once you've saved the file:
+
+1. Enter `/add-docstrings` into the VSCode chat
+1. Select the `analyze_inflammation.py` script file (or whatever it's called) in the chat context
+1. Press `Enter`
+
+You should see reST-style docstrings added to your code.
+
+:::::::::::::::::::::::::::::::::::::: challenge
+
+## Solo Exercise: Review!
+
+5 mins.
+
+We should always review AI-generated content,
+so take a look at each of the newly added docstrings in turn and only select `Keep` if you agree with them!
+If not, correct them instead.
+
+::::::::::::::::::::::::::::::::::::::::::::::::
+
+
+
+::::::::::::::::::::::::::::::::: callout
+
+## Should We Use AI to Write Tests?
+
+Having AI tools write automated tests for our code may seem like a good idea,
+but it comes with some critical caveats.
+
+We should consider how we use AI tools to verify the code it has written very carefully.
+AI-generated tests often focus on the most obvious behaviours and may miss important edge cases, error conditions, and domain-specific requirements that an experienced developer would consider.
+Tests may therefore provide a false sense of confidence while leaving significant defects undetected.
+
+Another concern is that writing tests is itself a valuable design activity.
+Creating unit tests forces developers to think carefully about how code should behave,
+as well as its interfaces, assumptions and failure modes.
+If AI generates all the tests, developers may miss opportunities to deepen their understanding of the code and identify code design weaknesses.
+
+AI-generated tests can also suffer from the same issues as AI-generated code:
+incorrect assertions, unrealistic test data, brittle implementation-dependent checks, or tests that merely reproduce the logic of the code under test rather than independently verifying it.
+In some cases, the tests may pass while providing little meaningful verification.
+
+As with development, the most effective approach is usually to treat AI as an assistant rather than an author.
+AI can help generate test scaffolding, suggest test cases, and identify potential edge conditions,
+but developers should review, refine, and validate the resulting tests to ensure they genuinely improve software quality.
+
+For some testing tasks, a dedicated tool may be a better fit.
+For example, [Hypothesis](https://hypothesis.readthedocs.io/en/latest/) is a property-based testing library for Python.
+It lets you specify the *domain* of data for a test and generates inputs that help explore edge cases within that domain.
+
+However AI can still help identify edge cases and inform the testing strategy, alongside dedicated tools.
+But before delegating a task to AI, consider whether an established, purpose-built solution already exists.
+
+:::::::::::::::::::::::::::::::::::::::::
+
+
+## A Documentation Skill
+
+Although writing good software documentation is critical for understanding and using code, it's often a task many developers find tedious.
+However, there are patterns to writing documentation that are amenable to AI assistance, albeit with some important caveats.
+
+A typical tool for writing software documentation is [MkDocs](https://www.mkdocs.org/).
+MkDocs is a lightweight and open-source static site generator designed specifically for creating software documentation from Markdown files.
+Developers use MkDocs because it provides a simple and efficient way to write, organise, and publish documentation that is easy to maintain alongside source code in version control repositories.
+It automatically generates a professional-looking website from documentation files, supports navigation menus, search functionality, themes, and extensions, and integrates well with platforms such as GitHub for automated deployment.
+The process of authoring and generating documentation is straightforward compared to many other methods,
+and whilst this helps to reduce the burden on writing documentation somewhat,
+writing docs is often a mechanistic process.
+
+### A Quick Tour of MkDocs
+
+For example, we can create a new MkDocs project in our code by installing the `mkdocs` Python libraries and invoking it:
+
+```bash
+source venv/bin/activate
+python -m pip install mkdocs mkdocstrings[python]
+python -m mkdocs new .
+```
+
+This will create two files in your project: `mkdocs.yml` and `docs/index.md`.
+The first file `mkdocs.yml` is the configuration file for your documentation site,
+which serves as the central configuration hub for your MKDocs documentation.
+It tells MKDocs how to structure your documentation site, which plugins and themes to use,
+how to organize navigation, etc.
+`docs/index.md` is the main landing page of your documentation site.
+
+Let's first look at the `mkdocs.yml` file.
+It is almost empty, so let's edit it to contain the following:
+
+```yaml
+site_name: Inflammation Data Analysis
+
+nav:
+  - Overview: index.md
+
+plugins:
+  - search
+  - mkdocstrings
+```
+
+Here we give a name to our documentation site,
+and set up the navigation menu with one item `Overview` that links to `index.md`.
+We also enable two plugins, `search` to provide search functionality in the documentation site, and `mkdocstrings` to automatically generate API reference documentation from Python docstrings (i.e. like the ones generated by our `add-docstrings` skill).
+
+We can try to render the documentation site locally and see what it looks like:
+
+```bash
+python -m mkdocs build
+python -m mkdocs serve
+```
+
+This will start to build a local static documentation site and serve it at a local web server. 
+By default, it will be available at `http://127.0.0.1:8000/`, which will also show in the terminal output.
+You can open this URL in your web browser to view the documentation site.
+Note you can stop the local web server by pressing `Ctrl + C` at any time.
+
+Ordinarily, we could iterate on writing and verifying what's built until a first version is ready,
+and if we had this repository in our own GitHub account,
+we could go ahead and deploy this to our repository with `python -m mkdocs gh-deploy` which would deploy it to a new `gh-pages` branch and it would be visible from the repository's GitHub Pages website.
+
+Let's start by doing some of the work.
+Add a new `.github/skills/create-docs` directory,
+and add this to `SKILL.md` within it:
+
+~~~markdown
+---
+name: create-docs
+description: Author and build software documentation using MkDocs.
+compatibility: Requires python3
+metadata:
+  version: 1.0.0
+---
+
+This skill uses MkDocs to create and build software documentation using MkDocs
+
+## Constraints
+
+- ONLY make modifications to the `mkdocs.yml` file and files in the `docs/` directory
+
+## Approach
+
+1. Inspect the codebase to identify software prerequisites needed to run the software and the automated tests.
+2. Create a `mkdocs.yml` file from the template below.
+3. Write documentation sections as specified below.
+4. Provide a summary of what was done.
+
+## `mkdocs.yml` Template
+
+```yaml
+site_name: Replace with the actual name of the software being documented.
+
+nav:
+  - Overview: index.md
+  - Software Prerequisites: prerequisites.md
+  - Running the Software: running.md
+  - Running the Tests: tests.md
+  - API: api.md
+
+plugins:
+  - search
+  - mkdocstrings
+```
+
+## Documentation Sections
+
+- `docs/index.md`: a brief overview of what the software aims to do, its high-level architecture, and the key technologies or libraries it uses.
+- `docs/prerequisites.md`: contains instructions on how to install the software prerequisites needed to run the software.
+- ADD MORE SECTIONS HERE
+
+## Commands to Use
+
+- Ensure the virtual environment is activated before building mkdocs
+
+```bash
+python -m mkdocs build
+```
+~~~
+
+:::::::::::::::::::::::::::::::::::::: challenge
+
+## Solo Exercise: Create, Review and Refine an MkDocs Skill
+
+15 mins.
+
+Add sections of your choice to the docs where it says `ADD MORE SECTIONS HERE` using the same format as the others,
+which may include:
+
+- Running the software
+- API documentation (based on the code and its docstrings)
+
+Once finished, use the Chat Customisations Evaluations tool as before to review the skill and suggest improvements,
+and refine the skill until you are happy with it.
+
+Finally, use the skill to create the documentation by entering `/create-docs` into a new chat session.
+It will need run several commands to complete the task.
+
+::::::::::::::::::::::::::::::::::::::::::::::::
+
+
+:::::::::::::::::::::::::::::::::::::: challenge
+
+## Class Exercise: How did it do?
+
+5 mins.
+
+Serve the built documentation and view it in a browser, e.g.:
+
+```bash
+python -m mkdocs serve
+```
+
+Direct a browser to http://localhost:8000/
+
+Take a look at the documentation,
+and add your thoughts to the shared document on the following questions:
+
+- Are the docs buildable and viewable?
+- Are they correct?
+- How could they be improved?
+- Would they be adequate for another developer unfamiliar with the project to understand (at a basic level) what it's about, how to set it up, and how to run the code and the tests?
+
+::::::::::::::::::::::::::::::::::::::::::::::::
+
+
+## Summary
+
+In this episode, we've explored a task-based approach to software development using Copilot's skill capabilities.
+We've demonstrated how to create reusable skills for common development tasks such as adding docstrings and generating documentation,
+and explored when using dedicated tools makes more sense than using AI assistance to accomplish a task.
+
+Throughout, we've emphasized that AI tools are most effective as assistants rather than replacements for developer judgment.
+They excel at creating scaffolding, setting up boilerplate code for new technologies, and generating preliminary content that can be reviewed and refined.
+However, they should always be reviewed carefully, and for some tasks, dedicated specialized tools may be more efficient and reliable than AI-based approaches.
+The key is understanding when to use AI as a helpful tool and when to reach for more established alternatives.
+
+::::::::::::::::::::::::::::::::::::: keypoints 
+
+- Create custom skills to support common "one-shot" development tasks.
+- Always review AI-generated code, tests, and documentation carefully.
+- Consider whether dedicated tools might be more appropriate than AI for certain tasks.
+- AI is most valuable for scaffolding, boilerplate generation, and preliminary content. The real value is what you add yourself and how you refine it.
+
+::::::::::::::::::::::::::::::::::::::::::::::::

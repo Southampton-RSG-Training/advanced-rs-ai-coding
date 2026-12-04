@@ -1,6 +1,6 @@
 ---
 title: "Getting Started"
-teaching: 30
+teaching: 45
 exercises: 0
 ---
 
@@ -15,6 +15,7 @@ exercises: 0
 ::::::::::::::::::::::::::::::::::::: objectives
 
 - Clone example repository onto local machine
+- Set up the VSCode workspace and Copilot extension for our project
 - Describe the example coding scenario that will be used throughout this course
 - Define constraints and coding practices for this project for Copilot to follow
 

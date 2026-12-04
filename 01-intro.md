@@ -1,6 +1,6 @@
 ---
 title: "Introduction to Advanced Research Software AI Coding"
-teaching: 30
+teaching: 45
 exercises: 0
 ---
 
@@ -254,10 +254,12 @@ and ensure that high-risk actions are subject to human review.
 ::::::::::::::::::::::::::::::::::::: keypoints 
 
 - Treat and review AI-generated code before use with at least the same level of scrutiny as human-written code.
-- Intentional software engineering discipline and practices becomes more important, not less, when using AI-assisted development.
+- Intentional software engineering discipline and practices become more important, not less, when using AI-assisted development.
 - Following established software engineering stage-gated processes for requirements, design, implementation, and testing can help mitigate the risks.
 - Apply automated quality checks such as linting, testing, static analysis, and security scanning.
 - Restrict AI agents using least-privilege access and avoid using them on production systems.
 - Ensure human approval is required for high-risk actions such as deployments, infrastructure changes, and data access.
+- Understand how developer oversight changes as AI tools move from code completion to autonomous workflows.
+- Specify and constrain AI behaviour with clear instructions, permissions, and human approval for high-risk actions.
 
 ::::::::::::::::::::::::::::::::::::::::::::::::
