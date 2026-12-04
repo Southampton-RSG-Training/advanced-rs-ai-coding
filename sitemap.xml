@@ -40,7 +40,13 @@
     <loc>https://Southampton-RSG-Training.github.io/advanced-rs-ai-coding/03-unit-testing-ai.html</loc>
   </url>
   <url>
+    <loc>https://Southampton-RSG-Training.github.io/advanced-rs-ai-coding/03-using-copilot-planning-agent.html</loc>
+  </url>
+  <url>
     <loc>https://Southampton-RSG-Training.github.io/advanced-rs-ai-coding/04-process-based-agent-development.html</loc>
+  </url>
+  <url>
+    <loc>https://Southampton-RSG-Training.github.io/advanced-rs-ai-coding/04-task-based-agents.html</loc>
   </url>
   <url>
     <loc>https://Southampton-RSG-Training.github.io/advanced-rs-ai-coding/04-use-copilot-improve-code.html</loc>
@@ -53,6 +59,9 @@
   </url>
   <url>
     <loc>https://Southampton-RSG-Training.github.io/advanced-rs-ai-coding/05-multi-agent-development.html</loc>
+  </url>
+  <url>
+    <loc>https://Southampton-RSG-Training.github.io/advanced-rs-ai-coding/05-process-based-agent-development.html</loc>
   </url>
   <url>
     <loc>https://Southampton-RSG-Training.github.io/advanced-rs-ai-coding/05-use-different-models.html</loc>
@@ -124,7 +133,13 @@
     <loc>https://Southampton-RSG-Training.github.io/advanced-rs-ai-coding/instructor/03-unit-testing-ai.html</loc>
   </url>
   <url>
+    <loc>https://Southampton-RSG-Training.github.io/advanced-rs-ai-coding/instructor/03-using-copilot-planning-agent.html</loc>
+  </url>
+  <url>
     <loc>https://Southampton-RSG-Training.github.io/advanced-rs-ai-coding/instructor/04-process-based-agent-development.html</loc>
+  </url>
+  <url>
+    <loc>https://Southampton-RSG-Training.github.io/advanced-rs-ai-coding/instructor/04-task-based-agents.html</loc>
   </url>
   <url>
     <loc>https://Southampton-RSG-Training.github.io/advanced-rs-ai-coding/instructor/04-use-copilot-improve-code.html</loc>
@@ -137,6 +152,9 @@
   </url>
   <url>
     <loc>https://Southampton-RSG-Training.github.io/advanced-rs-ai-coding/instructor/05-multi-agent-development.html</loc>
+  </url>
+  <url>
+    <loc>https://Southampton-RSG-Training.github.io/advanced-rs-ai-coding/instructor/05-process-based-agent-development.html</loc>
   </url>
   <url>
     <loc>https://Southampton-RSG-Training.github.io/advanced-rs-ai-coding/instructor/05-use-different-models.html</loc>
