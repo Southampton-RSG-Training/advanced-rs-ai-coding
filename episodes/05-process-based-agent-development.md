@@ -1,6 +1,6 @@
 ---
 title: "Process-based Development Approach using Agents"
-teaching: 30
+teaching: 35
 exercises: 40
 ---
 
@@ -17,7 +17,8 @@ exercises: 40
 
 - Create and use a Copilot agent to gather requirements within a requirements specification
 - Create and use a Copilot agent to produce a technical specification from a set of requirements
-- Create and use a Copilot agent that follows defined practices to implement a technical specification from a technical specification
+- Create and use a Copilot agent that follows defined practices to implement a solution according to an approved technical specification
+- Define agent tools, permissions, constraints, and guardrails following the principle of least privilege
 - Evaluate the agents to determine improvements to apply them in your own research domains
 
 ::::::::::::::::::::::::::::::::::::::::::::::::
