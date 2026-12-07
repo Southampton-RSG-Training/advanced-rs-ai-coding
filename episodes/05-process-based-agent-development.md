@@ -57,7 +57,7 @@ Generally, this approach is much quicker than setting up all this context every 
 
 ## How do Agents Differ from Skills?
 
-A defines **how** a specific task should be performed.
+A skill defines **how** a specific task should be performed.
 It provides instructions, context, knowledge, resources, or procedures that an AI can apply when carrying out a particular activity.
 Skills are typically task-specific.
 
